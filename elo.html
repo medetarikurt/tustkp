@@ -734,6 +734,7 @@
     });
 
     const startDate = new Date(2026, 10, 7); // 7 Kasım 2026
+    const ilkPazarDeneme = new Date(2026, 11, 6); // 6 Aralık 2026 (Önümüzdeki Pazar)
     const sinavTarihi = new Date(2027, 2, 27); // 27 Mart 2027
 
     let globalGunVerisi = null; let globalSoruDersiKey = null; let globalDurum = "";
@@ -784,7 +785,7 @@
 
             let dersAbbr = "";
             let tip = 'ders';
-            if (isWorkDay && workDaySayaci <= calismaGunleri.length) {
+            if (workDaySayaci >= 1 && workDaySayaci <= calismaGunleri.length) {
                 dersAbbr = planData[calismaGunleri[workDaySayaci - 1].ders].kisa;
             } else if (isWorkDay) {
                 dersAbbr = "BİTTİ";
@@ -794,8 +795,11 @@
             let info;
             if (gunFarkiBul(iterDate, sinavTarihi) === 0) {
                 info = { durum: 'sinav_gunu', abbr: 'TUS!👑', tip: 'sinav', workDaySayaci: workDaySayaci };
-            } else if (!isWorkDay) {
+            } else if (!isWorkDay && iterDate >= ilkPazarDeneme) {
                 info = { durum: 'pazar_deneme_genel', abbr: 'P.DEN', tip: 'deneme', workDaySayaci: workDaySayaci };
+            } else if (!isWorkDay && iterDate < ilkPazarDeneme) {
+                // Geçmiş Pazar günleri P.DEN yerine bir önceki ders günü olarak görünür (takvim kaymaz)
+                info = { durum: 'normal', abbr: dersAbbr, tip: 'ders', workDaySayaci: workDaySayaci };
             } else {
                 info = { durum: 'normal', abbr: dersAbbr, tip: tip, workDaySayaci: workDaySayaci };
             }
