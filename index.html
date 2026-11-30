@@ -241,19 +241,29 @@
         .gd-chip-temel { background: rgba(var(--secondary-rgb), 0.15); color: var(--secondary); border: 1px solid var(--secondary); }
         .gd-chip-klinik { background: rgba(var(--warning-rgb), 0.15); color: var(--warning); border: 1px solid var(--warning); }
         
-        /* Envanter Tablosu CSS */
-        .envanter-icerik { display: none; background: var(--surface-card); padding: 15px 5px; border-radius: 10px; margin-top: 8px; border-left: 3px solid var(--info); overflow-x: auto; -webkit-overflow-scrolling: touch; }
-        .env-tablo { width: 100%; border-collapse: collapse; min-width: 680px; text-align: left; }
-        .env-tablo th { background: var(--surface-nested); color: var(--info); padding: 10px 8px; font-size: 11px; text-transform: uppercase; border: 1px solid var(--border); font-weight: bold; position: sticky; top: 0; }
-        .env-tablo td { padding: 8px; border: 1px solid var(--border); font-size: 12px; color: #e0e0e0; vertical-align: middle; }
-        .env-ders-isim { font-weight: bold; color: #fff; background: var(--surface-nested); white-space: nowrap; }
-        .env-hucre { cursor: pointer; transition: 0.15s; background: rgba(255,255,255,0.03); border-radius: 5px; padding: 5px 6px; display: block; min-height: 26px; line-height: 1.35; }
-        .env-hucre:hover { background: var(--surface-hover); }
-        .env-hucre:active { transform: scale(0.98); }
+        /* Envanter Akordeon CSS */
+        .envanter-icerik { display: none; background: var(--surface-card); padding: 12px; border-radius: 10px; margin-top: 8px; border-left: 3px solid var(--info); }
+        .env-ders-kart { background: var(--surface-nested); border: 1px solid var(--border); border-radius: 9px; margin-bottom: 8px; overflow: hidden; }
+        .env-ders-kart:last-child { margin-bottom: 0; }
+        .env-ders-baslik { width: 100%; background: transparent; border: none; color: #fff; padding: 11px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; text-align: left; transition: 0.15s; }
+        .env-ders-baslik:hover { background: var(--surface-hover); }
+        .env-ders-baslik:active { opacity: 0.85; }
+        .env-ders-ad { font-size: 13px; font-weight: 700; color: #fff; white-space: nowrap; }
+        .env-ders-sag { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .env-total-rozet { font-size: 11px; font-weight: 700; color: var(--primary); background: rgba(var(--primary-rgb), 0.12); border: 1px solid rgba(var(--primary-rgb), 0.35); padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+        .env-ok-ikon { font-size: 10px; color: var(--text-muted); transition: transform 0.2s; flex-shrink: 0; }
+        .env-ders-kart.acik .env-ok-ikon { transform: rotate(180deg); color: var(--info); }
+        .env-turlar-alani { display: none; padding: 8px 10px 10px; border-top: 1px solid var(--border); background: rgba(10, 14, 23, 0.38); }
+        .env-ders-kart.acik .env-turlar-alani { display: block; }
+        .env-tur-satir { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 6px; cursor: pointer; background: rgba(255,255,255,0.03); border-radius: 6px; padding: 7px 9px; transition: 0.15s; }
+        .env-tur-satir:last-child { margin-bottom: 0; }
+        .env-tur-satir:hover { background: var(--surface-hover); }
+        .env-tur-satir:active { transform: scale(0.99); }
+        .env-tur-no { font-size: 11px; font-weight: 700; color: var(--info); min-width: 42px; padding-top: 1px; flex-shrink: 0; }
+        .env-tur-metin { font-size: 12px; color: #e0e0e0; line-height: 1.35; flex: 1; }
         .env-hucre-tam { border-left: 3px solid var(--success); background: rgba(74, 222, 128, 0.08); }
         .env-hucre-aktif { border-left: 3px solid var(--warning); background: rgba(251, 146, 60, 0.08); }
-        .env-hucre-plan { color: #6e778c; font-size: 11px; }
-        .env-total { font-weight: 700; color: var(--primary); background: rgba(232, 181, 95, 0.08); white-space: nowrap; font-size: 11px !important; }
+        .env-hucre-plan .env-tur-metin { color: #7c869c; font-size: 11px; }
         
         /* Envanter Modal */
         .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); display: none; justify-content: center; align-items: center; z-index: 100; padding: 15px; }
@@ -272,7 +282,7 @@
 
 <div class="container">
     <div id="toast">✅ Kaydedildi</div>
-    <h1>TUS Sarmal Takip <span style="font-size:11px; color:var(--text-muted); font-weight:500; vertical-align:middle;">v8</span></h1>
+    <h1>TUS Sarmal Takip <span style="font-size:11px; color:var(--text-muted); font-weight:500; vertical-align:middle;">v10</span></h1>
     <div class="countdown-banner" id="countdown-banner">📅 Hesaplanıyor...</div>
     
     <div class="tabs">
@@ -468,25 +478,12 @@
             <span id="env-ok" style="color: var(--info);">▼</span>
         </button>
         <div id="env-icerik" class="envanter-icerik">
-            <div style="font-size: 11px; color: #8b93a7; margin-bottom: 10px;">
-                🤖 <b>Tam Otomatik:</b> Sen günlük tik attıkça bu tablo ve toplam bilanço kendi kendine güncellenir. (Özel not eklemek istersen hücreye tıklayabilirsin).
+            <div style="font-size: 11px; color: #8b93a7; margin-bottom: 10px; line-height: 1.4;">
+                🤖 <b>Tam Otomatik:</b> Toplam bilanço ders adının yanında görünür. Tur detayları için derse, özel not eklemek için ilgili tura tıklayabilirsin.
             </div>
-            <table class="env-tablo">
-                <thead>
-                    <tr>
-                        <th>Ders</th>
-                        <th>1. Tur</th>
-                        <th>2. Tur</th>
-                        <th>3. Tur</th>
-                        <th>4. Tur</th>
-                        <th>5. Tur</th>
-                        <th>📊 Toplam Bilanço</th>
-                    </tr>
-                </thead>
-                <tbody id="env-tablo-body">
-                    <!-- JS Otomatik Dolduracak -->
-                </tbody>
-            </table>
+            <div id="env-tablo-body">
+                <!-- JS Otomatik Dolduracak -->
+            </div>
         </div>
     </div>
 
@@ -1170,12 +1167,20 @@
         });
     }
 
-    // --- OTOMATİK ENVANTER TABLOSU HESAPLAMA MOTORU ---
+    // --- OTOMATİK ENVANTER AKORDEON HESAPLAMA MOTORU ---
+    let acikEnvDersler = {};
+
     function envanterModuluGoster() {
         const icerik = document.getElementById("env-icerik");
         const ok = document.getElementById("env-ok");
         if(icerik.style.display === "block") { icerik.style.display = "none"; ok.innerText = "▼"; } 
         else { icerik.style.display = "block"; ok.innerText = "▲"; envanterTablosunuCiz(); }
+    }
+
+    function envDersToggle(dersKey) {
+        acikEnvDersler[dersKey] = !acikEnvDersler[dersKey];
+        const kart = document.getElementById(`env-kart-${dersKey}`);
+        if (kart) kart.classList.toggle("acik", !!acikEnvDersler[dersKey]);
     }
 
     function envanterTablosunuCiz() {
@@ -1184,7 +1189,7 @@
 
         const yap = ilerlemeHesapla(globalGunlukKayitlar);
 
-        const siraliDersler = ['dahiliye', 'pediatri', 'fizyoloji', 'patoloji', 'biyokimya', 'mikrobiyoloji', 'farmakoloji', 'kucukstajlar', 'genelcerrahi', 'kadindogum'];
+        const siraliDersler = ['fizyoloji', 'biyokimya', 'mikrobiyoloji', 'patoloji', 'farmakoloji', 'dahiliye', 'pediatri', 'genelcerrahi', 'kadindogum', 'kucukstajlar'];
         let html = "";
 
         siraliDersler.forEach(dersKey => {
@@ -1196,22 +1201,21 @@
             let toplamSbSayisi = ozelT1.sbTam;
             let toplamTtsSayisi = ozelT1.ttsTam;
 
-            let satirHtml = `<tr><td class="env-ders-isim">${d.kisa}</td>`;
+            let turlarHtml = "";
 
             for (let t = 1; t <= 5; t++) {
                 const manuelNot = (userEnvanter[dersKey] && userEnvanter[dersKey][t]) ? String(userEnvanter[dersKey][t]).trim() : "";
                 const selektifMi = !!selektifMap[t][dersAd];
 
                 let otoMetin = "";
-                let hucreSinif = "env-hucre";
+                let satirSinif = "env-tur-satir";
 
                 if (t === 1) {
                     otoMetin = ozelT1.metin;
-                    hucreSinif += " env-hucre-tam";
+                    satirSinif += " env-hucre-tam";
                 } else {
                     const h = hucreDurumu(t, dersAd, yap);
                     const sadeceSoruMu = !h.konuGerek && h.soruGerek;
-                    const hedefGun = hedefGunler[t][dersAd] || 0;
                     const hepsiTamam = (h.konuGerek || h.soruGerek) && h.konuTamam && h.soruTamam;
 
                     // Tamamlanan turları toplam bilançoya ekle
@@ -1219,7 +1223,7 @@
                     if (h.soruGerek && h.soruTamam) toplamSbSayisi += 1;
 
                     if (hepsiTamam) {
-                        hucreSinif += " env-hucre-tam";
+                        satirSinif += " env-hucre-tam";
                         if (sadeceSoruMu) {
                             otoMetin = `✅ Full Soru (${d.soruK})`;
                         } else if (!h.soruGerek) {
@@ -1230,13 +1234,13 @@
                             otoMetin = `✅ ${d.konuK} + 🎯 ${d.soruK}`;
                         }
                     } else if (h.yK > 0 || h.yS > 0) {
-                        hucreSinif += " env-hucre-aktif";
+                        satirSinif += " env-hucre-aktif";
                         const parcalar = [];
                         if (h.konuGerek) parcalar.push(h.konuTamam ? `✅Konu` : `📖K(${h.yK}/${h.pK})`);
                         if (h.soruGerek) parcalar.push(h.soruTamam ? `✅Soru` : `🎯S(${h.yS}/${h.pS})`);
                         otoMetin = `⏳ ${parcalar.join(' • ')}`;
                     } else {
-                        hucreSinif += " env-hucre-plan";
+                        satirSinif += " env-hucre-plan";
                         if (sadeceSoruMu) {
                             otoMetin = `🎯 Full Soru (${h.pS}g)`;
                         } else if (selektifMi) {
@@ -1248,18 +1252,33 @@
                 }
 
                 const gosterilecek = manuelNot ? `✍️ ${manuelNot}` : otoMetin;
-                // Not içeriği HTML/JS içine gömülmez: data- öznitelikleri üzerinden güvenle okunur
-                satirHtml += `<td><span class="${hucreSinif}" data-ders="${dersKey}" data-tur="${t}" data-not="${escapeHtml(manuelNot)}" onclick="envModalAc(this.dataset.ders, Number(this.dataset.tur), this.dataset.not)">${escapeHtml(gosterilecek)}</span></td>`;
+                turlarHtml += `
+                    <div class="${satirSinif}" data-ders="${dersKey}" data-tur="${t}" data-not="${escapeHtml(manuelNot)}" onclick="envModalAc(this.dataset.ders, Number(this.dataset.tur), this.dataset.not)">
+                        <span class="env-tur-no">${t}. Tur</span>
+                        <span class="env-tur-metin">${escapeHtml(gosterilecek)}</span>
+                    </div>`;
             }
 
-            // Sağdaki Toplam Bilanço Sütunu
+            // Ders adının yanında görünecek Toplam Bilanço rozeti
             let bilancoParcalar = [];
             bilancoParcalar.push(`${toplamKonuSayisi}x Konu`);
             bilancoParcalar.push(`${toplamSbSayisi}x SB`);
             if (toplamTtsSayisi > 0) bilancoParcalar.push(`${toplamTtsSayisi}x TTS`);
 
-            satirHtml += `<td class="env-total">${bilancoParcalar.join(" • ")}</td></tr>`;
-            html += satirHtml;
+            const acikSinif = acikEnvDersler[dersKey] ? " acik" : "";
+            html += `
+                <div class="env-ders-kart${acikSinif}" id="env-kart-${dersKey}">
+                    <button type="button" class="env-ders-baslik" onclick="envDersToggle('${dersKey}')">
+                        <span class="env-ders-ad">${escapeHtml(dersAd)}</span>
+                        <span class="env-ders-sag">
+                            <span class="env-total-rozet">${bilancoParcalar.join(" • ")}</span>
+                            <span class="env-ok-ikon">▼</span>
+                        </span>
+                    </button>
+                    <div class="env-turlar-alani">
+                        ${turlarHtml}
+                    </div>
+                </div>`;
         });
 
         body.innerHTML = html;
