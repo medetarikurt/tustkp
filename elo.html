@@ -126,7 +126,7 @@
         .sayfa-bilgisi { font-size: 14px; margin-bottom: 8px; color: #fff; }
 
         .progress-bar-container { background: var(--bg); border-radius: 6px; height: 6px; overflow: hidden; margin-bottom: 10px; }
-        .progress-bar-fill { background: linear-gradient(90deg, var(--primary-variant), var(--primary)); height: 100%; border-radius: 6px; transition: width 0.4s ease; width: 0%; }
+        .progress-bar-fill { background: linear-gradient(90deg, var(--primary-variant), var(--primary)); height: 100%; border-radius: 6px; transition: width 0.35s ease; width: 0%; }
         #soru-modulu .progress-bar-fill { background: linear-gradient(90deg, var(--primary), var(--secondary)); }
         
         .checkbox-container { display: flex; align-items: center; cursor: pointer; user-select: none; font-size: 14px; color: #ffd6e7; padding: 4px 0; }
@@ -201,7 +201,7 @@
         .matris-tablo th { background: var(--surface-nested); color: var(--secondary); padding: 8px 4px; font-size: 11px; text-transform: uppercase; border: 1px solid var(--border); font-weight: bold;}
         .matris-tablo td { padding: 8px 4px; border: 1px solid var(--border); font-size: 12px; color: #fff0f6; vertical-align: middle; }
         .matris-ders-isim { text-align: left !important; font-weight: bold; color: #fff; padding-left: 8px !important; }
-        .durum-kutu { display: inline-block; padding: 3px 5px; border-radius: 5px; font-size: 10px; font-weight: bold; min-width: 24px;}
+        .durum-kutu { display: inline-block; padding: 3px 5px; border-radius: 5px; font-size: 10px; font-weight: bold; min-width: 24px; line-height: 1.2; }
         .durum-bos { background: var(--surface-nested); color: #a66c8c; }
         .durum-k { background: rgba(var(--primary-rgb), 0.2); color: var(--primary); border: 1px solid var(--primary); }
         .durum-s { background: rgba(var(--secondary-rgb), 0.2); color: var(--secondary); border: 1px solid var(--secondary); }
@@ -657,6 +657,11 @@
         db.ref('tus_gunluk_kayitlar/' + seciliGunStr).update({
             calisilan_dakika: gunlukCalismaDakika,
             sure_hedefi_bitti: bittiMi
+        }).then(() => {
+            toastGoster(bittiMi ? "⏱ Süre Kaydedildi" : "⏱ Süre Tiki Kaldırıldı");
+        }).catch(err => {
+            toastGoster("❌ Süre kaydedilemedi", true);
+            console.error(err);
         });
     }
 
@@ -694,6 +699,8 @@
         genelcerrahi: { isim: "Genel Cerrahi", kisa: "G.CER", konuK: "Ahmet Erkek", soruK: "Ahmet Erkek İmparator" }
     };
 
+    // Toplam 115 iş günü (7 Kasım 2026 - 26 Mart 2027, Pazarlar ve 17-21 Kasım ARA hariç)
+    // 1. Tur: 32g | 2. Tur: 39g | 3. Tur: 30g | 4. Tur: 14g (Büyükler 2g, diğerleri 1g)
     const sarmalAkil = [
         { tur: 1, seq: [
             {d:'mikrobiyoloji',g:4}, {d:'farmakoloji',g:5}, {d:'dahiliye',g:5},
@@ -711,9 +718,9 @@
             {d:'kadindogum',g:3}, {d:'genelcerrahi',g:3}
         ]},
         { tur: 4, seq: [
-            {d:'fizyoloji',g:2}, {d:'patoloji',g:2}, {d:'biyokimya',g:2}, {d:'mikrobiyoloji',g:2},
-            {d:'farmakoloji',g:2}, {d:'dahiliye',g:2}, {d:'pediatri',g:2}, {d:'kucukstajlar',g:2}, 
-            {d:'kadindogum',g:2}, {d:'genelcerrahi',g:2}
+            {d:'fizyoloji',g:1}, {d:'patoloji',g:2}, {d:'biyokimya',g:1}, {d:'mikrobiyoloji',g:1},
+            {d:'farmakoloji',g:1}, {d:'dahiliye',g:2}, {d:'pediatri',g:2}, {d:'kucukstajlar',g:1}, 
+            {d:'kadindogum',g:1}, {d:'genelcerrahi',g:2}
         ]}
     ];
 
@@ -920,7 +927,8 @@
 
     function takvimGununeGit(tarihStr) {
         sekmeDegistir('plan');
-        aktifTarih = new Date(tarihStr);
+        const [y, m, d] = tarihStr.split('-').map(Number);
+        aktifTarih = new Date(y, m - 1, d);
         gunuHesaplaVeArayuzuCiz();
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -939,6 +947,38 @@
     function tarihDegistir(gunFarki) {
         aktifTarih.setDate(aktifTarih.getDate() + gunFarki);
         gunuHesaplaVeArayuzuCiz();
+    }
+
+    function barlariGuncelle() {
+        const konuBar = document.getElementById("konu-progress");
+        const soruBar = document.getElementById("soru-progress");
+        if (!globalGunVerisi || !konuBar || !soruBar) return;
+
+        const aktif = globalGunVerisi;
+        const konuChecked = document.getElementById("konu-check").checked;
+        const soruChecked = document.getElementById("soru-check").checked;
+
+        let konuYuzde = 0;
+        let soruYuzde = 0;
+
+        if (aktif.tur === 1) {
+            const is4Day = aktif.toplamGun === 4;
+            const konuToplam = 2;
+            const soruToplam = is4Day ? 1 : 2;
+
+            if (aktif.gun <= konuToplam) {
+                konuYuzde = ((aktif.gun - 1 + (konuChecked ? 1 : 0)) / konuToplam) * 100;
+            } else if (aktif.gun <= konuToplam + soruToplam) {
+                const soruGun = aktif.gun - konuToplam;
+                soruYuzde = ((soruGun - 1 + (soruChecked ? 1 : 0)) / soruToplam) * 100;
+            }
+        } else {
+            konuYuzde = ((aktif.gun - 1 + (konuChecked ? 1 : 0)) / aktif.toplamGun) * 100;
+            soruYuzde = ((aktif.gun - 1 + (soruChecked ? 1 : 0)) / aktif.toplamGun) * 100;
+        }
+
+        konuBar.style.width = Math.min(100, Math.max(0, konuYuzde)) + "%";
+        soruBar.style.width = Math.min(100, Math.max(0, soruYuzde)) + "%";
     }
 
     function gunuHesaplaVeArayuzuCiz() {
@@ -1047,12 +1087,8 @@
         document.getElementById("konu-ders-isim").innerText = konuVeri.isim;
         document.getElementById("soru-ders-isim").innerText = konuVeri.isim;
 
-        const gunYuzde = (aktif.gun / aktif.toplamGun) * 100;
-        document.getElementById("konu-progress").style.width = gunYuzde + "%";
-        document.getElementById("soru-progress").style.width = gunYuzde + "%";
-
         if (aktif.tur === 1) {
-            let is4Day = ["Mikrobiyoloji", "Küçük Stajlar", "Kadın Doğum"].includes(konuVeri.isim);
+            let is4Day = aktif.toplamGun === 4;
             let konuBitis = 2;
             let soruBitis = is4Day ? 3 : 4;
             let lastDay = is4Day ? 4 : 5;
@@ -1090,6 +1126,8 @@
             document.getElementById("konu-sayfa").innerText = `Son Düzlük Cila (${aktif.gun}/${aktif.toplamGun}. Gün) 🚀`;
             document.getElementById("soru-sayfa").innerText = `Tüm Yanlışların Üzerinden Geçiş 💖`;
         }
+
+        barlariGuncelle();
     }
 
     function firebaseDurumGetir() {
@@ -1107,10 +1145,12 @@
                     document.getElementById("deneme-check").checked = data.deneme_bitti || data.genel_deneme || data.temel_deneme || data.klinik_deneme || false;
                 }
                 sureArayuzGuncelle();
+                barlariGuncelle();
             } else {
                 gunlukCalismaDakika = 480;
                 if(document.getElementById("sure-check")) document.getElementById("sure-check").checked = false;
                 sureArayuzGuncelle();
+                barlariGuncelle();
             }
         }).catch(err => {
             console.error("Veri okunamadı", err);
@@ -1118,6 +1158,7 @@
     }
 
     function firebaseKaydet() {
+        barlariGuncelle();
         const seciliGunStr = localToISO(aktifTarih);
         
         db.ref('tus_gunluk_kayitlar/' + seciliGunStr).once('value').then(snap => {
@@ -1179,20 +1220,19 @@
             const kayit = dataDump[dateStr];
             if (!kayit) return false;
             const denemeTamam = !!(kayit.deneme_bitti || kayit.genel_deneme || kayit.temel_deneme || kayit.klinik_deneme);
-            const sureTamam = kayit.sure_hedefi_bitti === true;
             
-            if (harita.tip === 'deneme') return denemeTamam && sureTamam;
+            if (harita.tip === 'deneme') return denemeTamam;
             
             if (kayit.tur === 1) {
                 let is4Day = ["Mikrobiyoloji", "Küçük Stajlar", "Kadın Doğum"].includes(kayit.konu_dersi);
                 let sBit = is4Day ? 3 : 4;
                 let lastDay = is4Day ? 4 : 5;
 
-                if (kayit.gun <= 2) return kayit.konu_bitti && sureTamam;
-                if (kayit.gun <= sBit) return kayit.soru_bitti && sureTamam;
-                if (kayit.gun === lastDay) return denemeTamam && sureTamam;
+                if (kayit.gun <= 2) return !!kayit.konu_bitti;
+                if (kayit.gun <= sBit) return !!kayit.soru_bitti;
+                if (kayit.gun === lastDay) return denemeTamam;
             }
-            return kayit.konu_bitti && kayit.soru_bitti && sureTamam;
+            return !!(kayit.konu_bitti && kayit.soru_bitti);
         }
 
         const todayStr = localToISO(d);
@@ -1637,11 +1677,11 @@
             const streak = serimiHesapla(dataDump);
             document.getElementById("ist-streak-deger").innerText = `💖 ${streak}`;
 
-            // --- AYLIK SÜRE HESAPLAMASI BAŞLANGICI ---
+            // --- AYLIK SÜRE HESAPLAMASI (Sadece tik atılan günler) ---
             const ayToplamlari = {}; 
             
             for (const [tarihStr, kayit] of Object.entries(dataDump)) {
-                if (kayit.calisilan_dakika > 0) {
+                if (kayit.sure_hedefi_bitti === true && kayit.calisilan_dakika > 0) {
                     const ayKey = tarihStr.substring(0, 7); 
                     if (!ayToplamlari[ayKey]) {
                         ayToplamlari[ayKey] = { toplamDk: 0, kayitSayisi: 0 };
@@ -1692,7 +1732,7 @@
             const yapilanlar = {};
             for(let t=1; t<=4; t++) {
                 yapilanlar[t] = {};
-                for(let key in planData) { yapilanlar[t][planData[key].isim] = { konu: 0, soru: 0 }; }
+                for(let key in planData) { yapilanlar[t][planData[key].isim] = { konu: 0, soru: 0, deneme: 0 }; }
             }
 
             if (snapshot.exists()) {
@@ -1701,35 +1741,30 @@
                     if (data.durum && data.durum.includes("Sarmal") && data.tur) {
                         if(data.konu_bitti && data.konu_dersi && yapilanlar[data.tur] && yapilanlar[data.tur][data.konu_dersi]) yapilanlar[data.tur][data.konu_dersi].konu++;
                         if(data.soru_bitti && data.soru_dersi && yapilanlar[data.tur] && yapilanlar[data.tur][data.soru_dersi]) yapilanlar[data.tur][data.soru_dersi].soru++;
+                        if(data.deneme_bitti && data.tur === 1 && data.konu_dersi && yapilanlar[1][data.konu_dersi]) yapilanlar[1][data.konu_dersi].deneme++;
                     }
                 });
             }
 
             const dersIlerlemeler = [];
             for(let key in planData) {
-                if (key === 'joker') continue;
-
                 const dersAd = planData[key].isim;
-                let toplamHedefKonu = 0, toplamYapilanKonu = 0;
-                let toplamHedefSoru = 0, toplamYapilanSoru = 0;
+                let toplamHedef = 0, toplamYapilan = 0;
                 
                 for(let t=1; t<=4; t++) {
                     const hedef = hedefGunler[t][dersAd];
                     if(!hedef) continue;
 
-                    let reqKonu = (t === 1) ? 2 : hedef;
-                    let reqSoru = (t === 1) ? (hedef === 4 ? 1 : 2) : hedef;
+                    const reqKonu = (t === 1) ? 2 : hedef;
+                    const reqSoru = (t === 1) ? (hedef === 4 ? 1 : 2) : hedef;
+                    const reqDeneme = (t === 1) ? 1 : 0;
 
-                    toplamHedefKonu += reqKonu;
-                    toplamYapilanKonu += Math.min(yapilanlar[t][dersAd].konu, reqKonu);
-                    
-                    toplamHedefSoru += reqSoru;
-                    toplamYapilanSoru += Math.min(yapilanlar[t][dersAd].soru, reqSoru);
+                    toplamHedef += reqKonu + reqSoru + reqDeneme;
+                    toplamYapilan += Math.min(yapilanlar[t][dersAd].konu, reqKonu)
+                                   + Math.min(yapilanlar[t][dersAd].soru, reqSoru)
+                                   + Math.min(yapilanlar[t][dersAd].deneme, reqDeneme);
                 }
-                const konuYuzde = toplamHedefKonu > 0 ? (toplamYapilanKonu / toplamHedefKonu * 100) : 0;
-                const soruYuzde = toplamHedefSoru > 0 ? (toplamYapilanSoru / toplamHedefSoru * 100) : null;
-                const genelYuzde = soruYuzde !== null ? ((konuYuzde + soruYuzde) / 2) : konuYuzde;
-                
+                const genelYuzde = toplamHedef > 0 ? (toplamYapilan / toplamHedef * 100) : 0;
                 dersIlerlemeler.push({ dersAd: dersAd, genelYuzde: genelYuzde, key: key });
             }
             
@@ -1737,7 +1772,7 @@
 
             let matrisHtml = `<tr>
                 <th style="text-align:left; padding-left:8px;">Ders</th>
-                <th>1. Tur (5g)</th><th>2. Tur (4g)</th><th>3. Tur (3g)</th><th>4. Tur (2g)</th>
+                <th>1. Tur (4-5g)</th><th>2. Tur (3-4g)</th><th>3. Tur (3g)</th><th>4. Tur (1-2g)</th>
                 <th style="width:70px;">Genel</th>
             </tr>`;
 
@@ -1750,16 +1785,29 @@
                     if(!hedef) {
                         tdHtml += `<td><span class="durum-kutu durum-bos">-</span></td>`;
                     } else {
-                        let reqKonu = (t === 1) ? 2 : hedef;
-                        let reqSoru = (t === 1) ? (hedef === 4 ? 1 : 2) : hedef;
-                        
-                        const konuBitti = yapilanlar[t][dersAd].konu >= reqKonu;
-                        const soruBitti = yapilanlar[t][dersAd].soru >= reqSoru;
+                        const reqKonu = (t === 1) ? 2 : hedef;
+                        const reqSoru = (t === 1) ? (hedef === 4 ? 1 : 2) : hedef;
+                        const reqDeneme = (t === 1) ? 1 : 0;
 
-                        if (konuBitti && soruBitti) tdHtml += `<td><span class="durum-kutu durum-tam">💖💖</span></td>`;
-                        else if (konuBitti) tdHtml += `<td><span class="durum-kutu durum-k">K</span></td>`;
-                        else if (soruBitti) tdHtml += `<td><span class="durum-kutu durum-s">S</span></td>`;
-                        else tdHtml += `<td><span class="durum-kutu durum-bos">${yapilanlar[t][dersAd].konu}/${reqKonu}</span></td>`;
+                        const k = Math.min(yapilanlar[t][dersAd].konu, reqKonu);
+                        const s = Math.min(yapilanlar[t][dersAd].soru, reqSoru);
+                        const d = Math.min(yapilanlar[t][dersAd].deneme, reqDeneme);
+                        
+                        const konuBitti = k >= reqKonu;
+                        const soruBitti = s >= reqSoru;
+                        const denemeBitti = d >= reqDeneme;
+
+                        if (konuBitti && soruBitti && denemeBitti) {
+                            tdHtml += `<td><span class="durum-kutu durum-tam">💖💖</span></td>`;
+                        } else if (konuBitti && s === 0) {
+                            tdHtml += `<td><span class="durum-kutu durum-k">K</span></td>`;
+                        } else if (soruBitti && k === 0) {
+                            tdHtml += `<td><span class="durum-kutu durum-s">S</span></td>`;
+                        } else if (k === 0 && s === 0 && d === 0) {
+                            tdHtml += `<td><span class="durum-kutu durum-bos">0/${reqKonu}</span></td>`;
+                        } else {
+                            tdHtml += `<td><span class="durum-kutu durum-bos">K:${k}/${reqKonu}<br>S:${s}/${reqSoru}</span></td>`;
+                        }
                     }
                 }
                 
